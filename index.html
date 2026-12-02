@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <title>HKM JEWEL HOUSE - Live Rates</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #0b0d11; color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 3.2rem; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; color: #facc15; text-shadow: 0 0 25px rgba(250,204,21,0.35); }
+        .header p { color: #8e9bb0; font-size: 1.15rem; margin-top: 8px; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; }
+        .table-container { background: #131722; border-radius: 20px; padding: 16px; border: 2px solid #eab308; box-shadow: 0 20px 50px rgba(0,0,0,0.8); max-width: 1200px; width: 100%; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+        th { color: #facc15; font-size: 2.4rem; text-transform: uppercase; letter-spacing: 3px; padding: 12px 25px; text-align: left; font-weight: 700; border-bottom: 1.5px solid #eab308; }
+        th.price-col { text-align: right; }
+        td { padding: 20px 25px; font-size: 3.2rem; font-weight: 700; background-color: #1a202c; border: 1px solid #242c3d; border-style: solid none; }
+        td:first-child { border-left: 1px solid #242c3d; border-top-left-radius: 12px; border-bottom-left-radius: 12px; color: #f8fafc; letter-spacing: 1px; }
+        td:last-child { border-right: 1px solid #242c3d; border-top-right-radius: 12px; border-bottom-right-radius: 12px; text-align: right; font-size: 3.8rem; font-weight: 800; font-family: 'Consolas', monospace; }
+        .gold-row td:first-child { border-left: 5px solid #eab308; }
+        .gold-row td:last-child { color: #facc15; text-shadow: 0 0 15px rgba(250,204,21,0.35); }
+        .silver-row td:first-child { border-left: 5px solid #94a3b8; }
+        .silver-row td:last-child { color: #4ade80; text-shadow: 0 0 15px rgba(74,222,128,0.25); }
+        .footer { margin-top: 30px; font-size: 0.95rem; color: #94a3b8; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+        .live-dot { width: 10px; height: 10px; background-color: #22c55e; border-radius: 50%; box-shadow: 0 0 10px #22c55e; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class='header'>
+        <h1>HKM JEWEL HOUSE</h1>
+        <p>Karnataka Bullion Standard - Verified Live Exchange Rates</p>
+    </div>
+    <div class='table-container'>
+        <table>
+            <thead>
+                <tr><th>Item</th><th class='price-col'>PRICE</th></tr>
+            </thead>
+            <tbody>
+                <tr class='gold-row'><td>GOLD 22K (91.6)</td><td id='val-g22'>INR 11,800</td></tr>
+                <tr class='gold-row'><td>GOLD 18K (75)</td><td id='val-g18'>INR 9,790</td></tr>
+                <tr class='gold-row'><td>GOLD BUY BACK RATE</td><td id='val-gbuyback'>INR 12,441</td></tr>
+                <tr class='silver-row'><td>SILVER 925</td><td id='val-s925'>INR 170</td></tr>
+                <tr class='silver-row'><td>SILVER 80</td><td id='val-s80'>INR 153</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class='footer'>
+        <span class='live-dot' id='status-dot'></span>
+        <span id='val-timestamp'>Display Sync Active - Rates Compiled At: 12:12:30 PM</span>
+    </div>
+
+    <script>
+        var lastUpdateTime = Date.now();
+
+        window.updateLiveBoard = function(data) {
+            var dot = document.getElementById('status-dot');
+            var timeLabel = document.getElementById('val-timestamp');
+
+            if (data.timestamp && data.timestamp.indexOf("OFFLINE") !== -1) {
+                dot.style.backgroundColor = "#ef4444";
+                dot.style.boxShadow = "0 0 10px #ef4444";
+                timeLabel.innerText = "FEED OFFLINE - MARKET CLOSED / PAUSED";
+                return;
+            }
+
+            lastUpdateTime = Date.now();
+            dot.style.backgroundColor = "#22c55e";
+            dot.style.boxShadow = "0 0 10px #22c55e";
+
+            document.getElementById('val-g22').innerText = "INR " + data.g22;
+            document.getElementById('val-g18').innerText = "INR " + data.g18;
+            document.getElementById('val-gbuyback').innerText = "INR " + data.gBuyBack;
+            document.getElementById('val-s925').innerText = "INR " + data.s925;
+            document.getElementById('val-s80').innerText = "INR " + data.s80;
+            timeLabel.innerText = "Display Sync Active - Rates Compiled At: " + data.timestamp;
+        };
+
+        setInterval(function() {
+            if (Date.now() - lastUpdateTime > 15000) {
+                var dot = document.getElementById('status-dot');
+                dot.style.backgroundColor = "#ef4444";
+                dot.style.boxShadow = "0 0 10px #ef4444";
+                document.getElementById('val-timestamp').innerText = "FEED OFFLINE - CHECK MT5 CONNECTION";
+            }
+        }, 5000);
+
+        setInterval(function() {
+            var oldScript = document.getElementById('rate-data-loader');
+            if (oldScript) oldScript.remove();
+
+            var newScript = document.createElement('script');
+            newScript.id = 'rate-data-loader';
+            newScript.src = 'rates_data.js?t=' + new Date().getTime();
+            document.body.appendChild(newScript);
+        }, 2000);
+    </script>
+</body>
+</html>

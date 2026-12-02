@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>HKM JEWEL HOUSE - First Floor Silver Pricing Matrix</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #0b0d11; color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        
+        /* Staff Authentication Overlay */
+        #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b0d11; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; }
+        .login-card { background: #131722; padding: 30px; border-radius: 16px; border: 2px solid #eab308; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); width: 340px; }
+        .login-card h2 { color: #facc15; margin-bottom: 10px; font-size: 1.5rem; letter-spacing: 1px; }
+        .login-card input { width: 100%; padding: 12px; margin-bottom: 12px; background: #1a202c; border: 1px solid #334155; color: white; border-radius: 8px; font-size: 1rem; text-align: center; outline: none; }
+        .login-card input:focus { border-color: #facc15; }
+        .login-card button { background: #eab308; color: #0b0d11; border: none; padding: 12px 20px; font-weight: 800; border-radius: 8px; cursor: pointer; width: 100%; font-size: 1rem; }
+        .login-card button:hover { background: #facc15; }
+        #error-msg { color: #ef4444; font-size: 0.9rem; margin-top: 10px; display: none; }
+
+        #board-content { display: none; width: 100%; max-width: 1450px; flex-direction: column; align-items: center; }
+        
+        /* Header matching Yellow-Gold Theme */
+        .header { text-align: center; margin-bottom: 16px; position: relative; width: 100%; }
+        .header h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #facc15; text-shadow: 0 0 20px rgba(250, 204, 21, 0.25); }
+        .header p { color: #cbd5e1; font-size: 1rem; margin-top: 4px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+        .logout-btn { position: absolute; right: 0; top: 8px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+        .logout-btn:hover { color: #ffffff; border-color: #eab308; }
+
+        /* Top Live Rate Banner in Matching Yellow-Gold */
+        .rates-banner { background: #131722; border: 2px solid #eab308; padding: 10px 36px; border-radius: 10px; margin-bottom: 20px; display: flex; gap: 50px; font-size: 1.25rem; font-weight: 800; color: #facc15; box-shadow: 0 8px 25px rgba(0,0,0,0.6); }
+
+        .table-container { background: #131722; border-radius: 12px; padding: 10px; border: 1.5px solid #2d3748; width: 100%; overflow-x: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+        
+        /* High-Contrast Table Grid */
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        
+        td { padding: 12px 16px; font-size: 1.05rem; color: #f8fafc; border: 1px solid #2d3748; vertical-align: middle; font-weight: 600; }
+        
+        tbody tr:nth-child(even) td:not(.col-cat):not(.section-header) { background-color: #1a202c; }
+        tbody tr:nth-child(odd) td:not(.col-cat):not(.section-header) { background-color: #131722; }
+
+        .col-cat { width: 12%; background-color: #1a202c !important; font-weight: 800; color: #f8fafc !important; text-align: center; font-size: 1.15rem; border-right: 2px solid #334155 !important; }
+        .col-wt { width: 12%; text-align: center; color: #f8fafc; font-weight: 700; }
+        .col-f { width: 28%; color: #e2e8f0; font-size: 0.98rem; font-weight: 600; }
+        .col-p { width: 10%; text-align: right; font-weight: 800; color: #4ade80 !important; font-size: 1.2rem; }
+        
+        .section-header { font-weight: 800; color: #facc15 !important; background-color: #1a202c !important; font-size: 1.25rem; letter-spacing: 1.5px; border-bottom: 2.5px solid #eab308 !important; border-top: 2px solid #2d3748 !important; text-transform: uppercase; text-align: left; padding: 14px 18px; }
+        .section-header span { color: #facc15 !important; }
+        
+        .sub-header td { background-color: #131722 !important; color: #facc15 !important; font-weight: 800; text-transform: uppercase; font-size: 0.95rem; letter-spacing: 1px; padding: 10px 16px; border-bottom: 1.5px solid #334155; }
+
+        .footer { margin-top: 18px; font-size: 0.95rem; color: #94a3b8; display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        .live-dot { width: 10px; height: 10px; background-color: #22c55e; border-radius: 50%; box-shadow: 0 0 10px #22c55e; display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <h2>STAFF ACCESS</h2>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 18px;">Sign in to unlock Private Silver Board</p>
+            <input type="email" id="email-input" placeholder="Staff Email (e.g. staff@hkm.in)">
+            <input type="password" id="password-input" placeholder="Password" onkeypress="if(event.key === 'Enter') loginStaff()">
+            <button id="login-btn" onclick="loginStaff()">Unlock Board</button>
+            <div id="error-msg">Invalid credentials</div>
+        </div>
+    </div>
+
+    <div id="board-content">
+        <div class='header'>
+            <h1>HKM JEWEL HOUSE - FIRST FLOOR</h1>
+            <p>Private Silver Hallmark Pricing Matrix & Live Tiers</p>
+            <button class="logout-btn" onclick="logoutStaff()">Lock Board</button>
+        </div>
+
+        <div class="rates-banner">
+            <div>Silver 925: <span id="banner-s925">Connecting...</span></div>
+            <div>Silver 80: <span id="banner-s80">Connecting...</span></div>
+        </div>
+
+        <div class='table-container'>
+            <table>
+                <tbody id="dynamic-table-body">
+                    <tr><td colspan="6" style="text-align: center; padding: 40px; color: #94a3b8;">Waiting for live Python feed... Click START on your controller!</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class='footer'>
+            <span class='live-dot'></span>
+            <span id="timestamp-text">Cloud Real-Time Sync Active - Waiting for Engine...</span>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://uveaiuykwyhpivdzjhhs.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FlqgA-9Ng9HKYr9ooiFZHw_u-F-YXqO";
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        let realtimeStarted = false;
+
+        function renderSilverChart(data) {
+            if (!data) return;
+            const dot = document.querySelector('.live-dot');
+            const statusText = document.getElementById('timestamp-text');
+
+            if (data.table_body) {
+                document.getElementById('dynamic-table-body').innerHTML = data.table_body;
+            }
+            if (data.s925) document.getElementById('banner-s925').innerText = "INR " + data.s925;
+            if (data.s80) document.getElementById('banner-s80').innerText = "INR " + data.s80;
+
+            if (data.timestamp && data.timestamp.indexOf("OFFLINE") !== -1) {
+                if (dot) {
+                    dot.style.backgroundColor = "#ef4444";
+                    dot.style.boxShadow = "0 0 10px #ef4444";
+                }
+                statusText.innerText = "FEED OFFLINE - MARKET CLOSED / PAUSED";
+                statusText.style.color = "#ef4444";
+            } else if (data.timestamp) {
+                if (dot) {
+                    dot.style.backgroundColor = "#22c55e";
+                    dot.style.boxShadow = "0 0 10px #22c55e";
+                }
+                statusText.innerText = "Cloud Real-Time Sync Active - Last Updated: " + data.timestamp;
+                statusText.style.color = "#94a3b8";
+            }
+        }
+
+        function startSilverFeed() {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('board-content').style.display = 'flex';
+
+            sb.from('silver_chart').select('*').eq('id', 1).single().then(({ data }) => renderSilverChart(data));
+
+            if (!realtimeStarted) {
+                realtimeStarted = true;
+                sb.channel('silver_chart_channel')
+                  .on('postgres_changes', { event: '*', schema: 'public', table: 'silver_chart', filter: 'id=eq.1' }, (payload) => {
+                      renderSilverChart(payload.new);
+                  })
+                  .subscribe();
+            }
+        }
+
+        async function loginStaff() {
+            const email = document.getElementById('email-input').value.trim();
+            const password = document.getElementById('password-input').value;
+            const errEl = document.getElementById('error-msg');
+            const btn = document.getElementById('login-btn');
+
+            errEl.style.display = 'none';
+            btn.innerText = "Verifying...";
+
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            btn.innerText = "Unlock Board";
+
+            if (error) {
+                errEl.innerText = error.message || "Invalid staff email or password";
+                errEl.style.display = 'block';
+            } else {
+                startSilverFeed();
+            }
+        }
+
+        async function logoutStaff() {
+            await sb.auth.signOut();
+            location.reload();
+        }
+
+        window.onload = async function() {
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) {
+                startSilverFeed();
+            }
+        };
+    </script>
+</body>
+</html>
