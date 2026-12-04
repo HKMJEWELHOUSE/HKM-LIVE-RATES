@@ -2,9 +2,11 @@
 <html lang='en'>
 <head>
     <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     <title>HKM JEWEL HOUSE - Live Rates</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-- { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background-color: #0b0d11; color: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
         .header { text-align: center; margin-bottom: 30px; }
         .header h1 { font-size: 3.2rem; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; color: #facc15; text-shadow: 0 0 25px rgba(250,204,21,0.35); }
@@ -35,23 +37,26 @@
                 <tr><th>Item</th><th class='price-col'>PRICE</th></tr>
             </thead>
             <tbody>
-                <tr class='gold-row'><td>GOLD 22K (91.6)</td><td id='val-g22'>INR 11,800</td></tr>
-                <tr class='gold-row'><td>GOLD 18K (75)</td><td id='val-g18'>INR 9,790</td></tr>
-                <tr class='gold-row'><td>GOLD BUY BACK RATE</td><td id='val-gbuyback'>INR 12,441</td></tr>
-                <tr class='silver-row'><td>SILVER 925</td><td id='val-s925'>INR 157</td></tr>
-                <tr class='silver-row'><td>SILVER 80</td><td id='val-s80'>INR 141</td></tr>
+                <tr class='gold-row'><td>GOLD 22K (91.6)</td><td id='val-g22'>Connecting...</td></tr>
+                <tr class='gold-row'><td>GOLD 18K (75)</td><td id='val-g18'>Connecting...</td></tr>
+                <tr class='gold-row'><td>GOLD BUY BACK RATE</td><td id='val-gbuyback'>Connecting...</td></tr>
+                <tr class='silver-row'><td>SILVER 925</td><td id='val-s925'>Connecting...</td></tr>
+                <tr class='silver-row'><td>SILVER 80</td><td id='val-s80'>Connecting...</td></tr>
             </tbody>
         </table>
     </div>
     <div class='footer'>
         <span class='live-dot' id='status-dot'></span>
-        <span id='val-timestamp'>Display Sync Active - Rates Compiled At: 01:15:42 PM</span>
+        <span id='val-timestamp'>Cloud Real-Time Sync Active - Waiting for Engine...</span>
     </div>
 
     <script>
-        var lastUpdateTime = Date.now();
+        const SUPABASE_URL = "https://vijyhjhisjcakuqfjyci.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tXYzSGPaLKmcYuL8Hi8A_w_nVP4myDe";
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-        window.updateLiveBoard = function(data) {
+        function updateLiveBoard(data) {
+            if (!data) return;
             var dot = document.getElementById('status-dot');
             var timeLabel = document.getElementById('val-timestamp');
 
@@ -59,39 +64,31 @@
                 dot.style.backgroundColor = "#ef4444";
                 dot.style.boxShadow = "0 0 10px #ef4444";
                 timeLabel.innerText = "FEED OFFLINE - MARKET CLOSED / PAUSED";
+                timeLabel.style.color = "#ef4444";
                 return;
             }
 
-            lastUpdateTime = Date.now();
             dot.style.backgroundColor = "#22c55e";
             dot.style.boxShadow = "0 0 10px #22c55e";
+            timeLabel.style.color = "#94a3b8";
 
-            document.getElementById('val-g22').innerText = "INR " + data.g22;
-            document.getElementById('val-g18').innerText = "INR " + data.g18;
-            document.getElementById('val-gbuyback').innerText = "INR " + data.gBuyBack;
-            document.getElementById('val-s925').innerText = "INR " + data.s925;
-            document.getElementById('val-s80').innerText = "INR " + data.s80;
-            timeLabel.innerText = "Display Sync Active - Rates Compiled At: " + data.timestamp;
-        };
+            if (data.g22) document.getElementById('val-g22').innerText = "INR " + data.g22;
+            if (data.g18) document.getElementById('val-g18').innerText = "INR " + data.g18;
+            if (data.gbuyback) document.getElementById('val-gbuyback').innerText = "INR " + data.gbuyback;
+            if (data.s925) document.getElementById('val-s925').innerText = "INR " + data.s925;
+            if (data.s80) document.getElementById('val-s80').innerText = "INR " + data.s80;
+            if (data.timestamp) timeLabel.innerText = "Cloud Real-Time Sync Active - Last Updated: " + data.timestamp;
+        }
 
-        setInterval(function() {
-            if (Date.now() - lastUpdateTime > 15000) {
-                var dot = document.getElementById('status-dot');
-                dot.style.backgroundColor = "#ef4444";
-                dot.style.boxShadow = "0 0 10px #ef4444";
-                document.getElementById('val-timestamp').innerText = "FEED OFFLINE - CHECK MT5 CONNECTION";
-            }
-        }, 5000);
+        // Load initial rates
+        sb.from('live_rates').select('*').eq('id', 1).single().then(({ data }) => updateLiveBoard(data));
 
-        setInterval(function() {
-            var oldScript = document.getElementById('rate-data-loader');
-            if (oldScript) oldScript.remove();
-
-            var newScript = document.createElement('script');
-            newScript.id = 'rate-data-loader';
-            newScript.src = 'rates_data.js?t=' + new Date().getTime();
-            document.body.appendChild(newScript);
-        }, 2000);
+        // Listen for live updates from the PC controller
+        sb.channel('live_rates_channel')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'live_rates', filter: 'id=eq.1' }, (payload) => {
+              updateLiveBoard(payload.new);
+          })
+          .subscribe();
     </script>
 </body>
 </html>
